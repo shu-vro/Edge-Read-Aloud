@@ -1,7 +1,7 @@
 import { browser } from "wxt/browser";
 
 export const defaults = {
-  voice: "en-US-EmmaMultilingualNeural",
+  voice: "en-US-AvaMultilingualNeural",
   /** Percent relative to the voice's normal speed, as edge-tts takes it. */
   rate: 0,
   /** Hz relative to the voice's normal pitch. */
