@@ -158,3 +158,10 @@ test("GEC_VERSION agrees with the User-Agent in public/rules.json", () => {
   expect(rules).toContain(`Chrome/${major}.0.0.0`);
   expect(rules).toContain(`Edg/${major}.0.0.0`);
 });
+
+test("speakable spells out the micro sign the voice drops", async () => {
+  const { speakable } = await load();
+  expect(speakable("It takes 20 µs, or 1μm, at 3.5 µHz; µ alone stays.")).toBe(
+    "It takes 20 microseconds, or 1 micrometer, at 3.5 microhertz; µ alone stays.",
+  );
+});

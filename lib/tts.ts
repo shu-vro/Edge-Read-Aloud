@@ -40,6 +40,19 @@ const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;
 // Control characters are not legal in XML at all, escaped or not.
 const escapeXml = (text: string) =>
   text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").replace(/[&<>]/g, (c) => ENTITIES[c]);
+const MICRO_UNITS: Record<string, string> = {
+  s: "second", m: "meter", g: "gram", l: "liter", L: "liter", A: "amp", V: "volt", W: "watt",
+  F: "farad", J: "joule", N: "newton", Hz: "hertz", mol: "mole", M: "molar", Pa: "pascal",
+};
+/**
+ * The voice drops the micro sign: "20 µs" is heard as "20 s". Spelled out here, after
+ * extraction, so the page text keeps its length; the word just gets no highlight.
+ */
+export const speakable = (text: string) =>
+  text.replace(/(\d+(?:[.,]\d+)?)(\s?)[µμ](Hz|mol|Pa|[smgLlAVWFJNM])\b/g, (_, n: string, space: string, unit: string) =>
+    `${n}${space || " "}micro${MICRO_UNITS[unit]}${n === "1" || unit === "Hz" ? "" : "s"}`,
+  );
+
 const unescapeXml = (text: string) =>
   text.replace(/&(amp|lt|gt|quot|apos);/g, (_, name) => ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" })[name as "amp"]);
 
@@ -120,7 +133,7 @@ function turn(socket: WebSocket, text: string, { voice, rate, pitch, volume }: P
       `X-RequestId:${id()}\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n` +
         `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>` +
         `<voice name='${voice}'><prosody pitch='${pitch}' rate='${rate}' volume='${volume}'>` +
-        `${escapeXml(text)}</prosody></voice></speak>`,
+        `${escapeXml(speakable(text))}</prosody></voice></speak>`,
     );
   });
 }
