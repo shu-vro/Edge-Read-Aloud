@@ -99,6 +99,8 @@ problem first.
 - In `lib/extract.ts`, a sentence's text has the same length as the page text it came from
   (whitespace is replaced character for character, never collapsed). Word offsets from
   `lib/align.ts` depend on that to map back to DOM positions.
+  The one exception is an equation (KaTeX, MathJax, Wikipedia, `<math>`): its MathML is turned
+  into English by `lib/math.ts`, and any offset inside that spoken text maps to the whole element.
 - Word boundaries from the service carry the word but not its position, so `align` searches
   forward from the previous match and gives up on a word rather than jump far ahead. Numbers and
   symbols the voice expands may not match; those words simply get no highlight.

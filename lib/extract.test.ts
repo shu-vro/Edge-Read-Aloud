@@ -115,3 +115,15 @@ test("extract: a caret outside <main> reads the region around it", () => {
   range.collapse(true); // moving only the start back would select from main to the chat
   expect(extract(range).map((x) => x.text)).toEqual([LONG_A]);
 });
+
+test("extract: an equation is read in words and maps back to the whole element", () => {
+  const s = page(
+    `<p>${LONG_A} So <span class="katex" style="display:inline"><span class="katex-mathml" style="display:inline"><math><msup><mi>x</mi><mn>2</mn></msup></math></span><span class="katex-html" aria-hidden="true" style="display:inline">x2</span></span> grows.</p>`,
+  );
+  expect(s.map((x) => x.text)).toEqual([LONG_A, "So  x squared  grows."]);
+  expect(rangeOf(s[1]).toString()).toBe("So x2x2 grows.");
+  const from = s[1].text.indexOf("squared");
+  expect(rangeOf(s[1], from, from + 7).toString()).toBe("x2x2"); // the whole equation
+  // A click anywhere in the rendered equation finds its sentence.
+  expect(locate(s, document.querySelector(".katex-html")!.firstChild, 1)).toBe(1);
+});
